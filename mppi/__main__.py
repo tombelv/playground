@@ -6,7 +6,6 @@ import select
 import signal
 import sys
 import termios
-import tomllib
 import tty
 from contextlib import ExitStack, contextmanager
 from dataclasses import replace
@@ -14,57 +13,11 @@ from pathlib import Path
 from time import monotonic
 
 import numpy as np
-from sbmpc import ControllerConfig, MPCController
 
 from simulation.crazyflie import CrazyfliePlant
-from simulation.plant import MujocoPlant
-from simulation.runner import Command, SimulationConfig, Trajectory, run
+from simulation.runner import Trajectory, run
 
-CONFIGS = Path(__file__).with_name("configs")
-
-
-def load(name):
-    path = Path(name)
-    if not path.is_file():
-        path = CONFIGS / (name + ".toml")
-    with path.open("rb") as file:
-        return tomllib.load(file)
-
-
-def build(task, sim, cfg):
-    kind = task["kind"]
-    if kind == "locomotion":
-        from . import locomotion as example
-    elif kind == "franka":
-        from . import franka as example
-    else:
-        from . import quadrotor, quadrotor_obstacles, unicycle
-
-        example = {
-            "unicycle": unicycle,
-            "quadrotor": quadrotor,
-            "quadrotor_obstacles": quadrotor_obstacles,
-        }[kind]
-    plant, rollout, reference = example.build(
-        sim, cfg, **{k: v for k, v in task.items() if k != "kind"}
-    )
-    if len(cfg.std_dev) != len(plant.bounds[0]):
-        raise ValueError("Expected one std_dev entry per input")
-
-    if not isinstance(plant, MujocoPlant):
-        raise TypeError("Simulation requires a native MuJoCo plant")
-    if plant.model.opt.timestep != sim.dt:
-        raise ValueError("simulation.dt must match the MuJoCo timestep")
-    controller = MPCController(cfg, rollout, plant.bounds)
-
-    def policy(state, i):
-        sol = controller.solve(state, reference(i))
-        return Command(
-            np.asarray(sol.controls[0]),
-            None if sol.gains is None else np.asarray(sol.gains),
-        )
-
-    return plant, policy
+from .experiment import CONFIGS, build, load
 
 
 @contextmanager
@@ -103,7 +56,7 @@ def terminal_stop():
         yield should_stop
 
 
-def main():
+def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "config", help=", ".join(sorted(p.stem for p in CONFIGS.glob("*.toml")))
@@ -126,12 +79,18 @@ def main():
     )
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    spec = load(args.config)
-    cfg = ControllerConfig.from_mapping(spec["controller"])
-    task = spec["task"]
-    sim = SimulationConfig(**spec["simulation"])
     if args.steps is not None and args.steps < 1:
         parser.error("--steps must be positive")
+    if args.plot_seconds is not None and (
+        not np.isfinite(args.plot_seconds) or args.plot_seconds < 0
+    ):
+        parser.error("--plot-seconds must be finite and nonnegative")
+    return args
+
+
+def main() -> None:
+    args = parse_args()
+    task, sim, cfg = load(args.config)
     if args.steps is not None or args.forever:
         sim = replace(sim, steps=args.steps)
     if args.mode:
@@ -139,8 +98,6 @@ def main():
     if args.viewer:
         sim = replace(sim, viewer=args.viewer)
     if args.plot_seconds is not None:
-        if not np.isfinite(args.plot_seconds) or args.plot_seconds < 0:
-            parser.error("--plot-seconds must be finite and nonnegative")
         sim = replace(sim, plot_seconds=args.plot_seconds)
     plant, policy = build(task, sim, cfg)
     with terminal_stop() as should_stop:

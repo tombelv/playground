@@ -58,7 +58,7 @@ Individual presets can supply other values.
 | Field | Default | Meaning |
 | --- | --- | --- |
 | `dt` | Required | Seconds per MuJoCo simulation step. Must match the model timestep. |
-| `substeps` | Required | Simulation steps per control period. |
+| `substeps` | `1` | Simulation steps per control period. |
 | `steps` | Until stopped | Positive number of control periods. |
 | `mode` | `"sync"` | Wait for each solve or use `"async"` to continue the simulation while the controller computes. See [timing](running.md#synchronous-and-asynchronous-control). |
 | `viewer` | `"none"` | Set `"web"` or `"native"` for a [viewer](running.md#viewers-and-cuda). |
@@ -110,7 +110,7 @@ At `num_samples = 129` and `antithetic = 0.75`, it generates 48 pairs and
 as 1 and 0.
 
 **Tune exploration** with `horizon_annealing` ($a$) and
-`iteration_annealing` ($b$). Both range from 0 to 1. The first scales
+`iteration_annealing` ($b$). Use values from 0 up to but excluding 1. The first scales
 the noise linearly from $1-a$ to 1 across knots or time steps. The
 second scales it from 1 to $1-b$ across iterations and resets at the
 next solve. The controller multiplies `std_dev` by both factors before
@@ -122,4 +122,5 @@ Use [unicycle_cem.toml](../mppi/configs/unicycle_cem.toml) as a starting
 point. Set `solver = "cem"` and choose `num_elites` between 1 and
 `num_samples - 1`. At each iteration, CEM selects the `num_elites` trajectories
 with the lowest costs. It uses their control inputs to calculate the mean
-and variance for the next iteration. Leave feedback, pairing and annealing disabled.
+and variance for the next iteration. With only one valid elite, CEM keeps the
+previous variance. Leave feedback, pairing and annealing disabled.

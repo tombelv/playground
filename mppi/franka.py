@@ -8,7 +8,7 @@ from sbmpc import QuadraticCost, QuadraticObjective
 
 from simulation.plant import PandaPlant, scene_path
 
-from .warp_rollout import WarpRollout
+from .warp_rollout import WarpRollout, prediction_steps
 
 
 class Objective(QuadraticObjective):
@@ -56,10 +56,7 @@ class Objective(QuadraticObjective):
 def _prediction_model(
     spec, sim, *, substeps=None, integrator=None, contacts=True, armature_scale=1.0
 ):
-    if substeps is None:
-        substeps = sim.substeps
-    if type(substeps) is not int or substeps < 1:
-        raise ValueError("Prediction substeps must be a positive integer")
+    substeps = prediction_steps(sim, substeps)
     if (
         type(armature_scale) not in (float, int)
         or not np.isfinite(armature_scale)

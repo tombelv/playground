@@ -1,0 +1,3 @@
+[analysis]
+# These MuJoCo bindings expose their symbols dynamically from compiled extensions.
+replace-imports-with-any = ["mujoco", "mujoco.studio.dear_imgui", "mujoco.studio.implot"]

@@ -11,6 +11,7 @@ from typing import NamedTuple
 
 import numpy as np
 
+from .plant import MujocoPlant
 from .plots import PlotHistory
 from .viewer import open_viewer
 
@@ -47,13 +48,16 @@ class SimulationConfig:
             raise ValueError("Unknown viewer")
 
     @property
-    def control_dt(self):
+    def control_dt(self) -> float:
         return self.dt * self.substeps
 
 
 class Command(NamedTuple):
     action: np.ndarray
     gains: np.ndarray | None = None
+
+
+Policy = Callable[[np.ndarray, int], Command]
 
 
 class RunSummary(NamedTuple):
@@ -70,13 +74,13 @@ class Trajectory(NamedTuple):
     solve_ticks: np.ndarray
     command_ticks: np.ndarray
 
-    def summary(self):
+    def summary(self) -> RunSummary:
         return RunSummary(
             self.states[-1], len(self.controls), len(self.solve_ms), self.solve_ms
         )
 
 
-def _solve(policy, state, tick):
+def _solve(policy: Policy, state: np.ndarray, tick: int) -> tuple[Command, float]:
     start = perf_counter()
     command = policy(state, tick)
     # A policy may reuse its output buffers on the next call.
@@ -134,8 +138,8 @@ class _Controller:
 
 
 def run(
-    plant,
-    policy,
+    plant: MujocoPlant,
+    policy: Policy,
     config: SimulationConfig,
     *,
     should_stop: Callable[[], bool] | None = None,

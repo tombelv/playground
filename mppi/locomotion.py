@@ -9,7 +9,7 @@ from sbmpc import QuadraticCost, QuadraticObjective
 
 from simulation.plant import MujocoPlant, scene_path
 
-from .warp_rollout import WarpRollout
+from .warp_rollout import WarpRollout, prediction_steps
 
 
 class Tracking(QuadraticObjective):
@@ -35,12 +35,9 @@ def _reset_cheetah(plant, seed):
 
 
 def _prediction_model(model, sim, *, substeps=None, iterations=8, ls_iterations=32):
-    if substeps is None:
-        substeps = sim.substeps
-    if not all(type(v) is int and v > 0 for v in (substeps, iterations, ls_iterations)):
-        raise ValueError(
-            "Prediction substeps and solver limits must be positive integers"
-        )
+    substeps = prediction_steps(sim, substeps)
+    if not all(type(v) is int and v > 0 for v in (iterations, ls_iterations)):
+        raise ValueError("Prediction solver limits must be positive integers")
     prediction = copy.copy(model)
     prediction.opt.timestep = sim.control_dt / substeps
     prediction.opt.iterations = iterations

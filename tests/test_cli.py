@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 
 from mppi import __main__ as cli
+from simulation.runner import Command
 
 
 @pytest.fixture
@@ -54,7 +55,7 @@ def test_interrupt_saves_partial_run_and_restores_handler(tmp_path, monkeypatch)
 
         def policy(state, tick):
             signal.raise_signal(signal.SIGINT)
-            return cli.Command(np.array([0.26487, 0, 0, 0]))
+            return Command(np.array([0.26487, 0, 0, 0]))
 
         return plant, policy
 

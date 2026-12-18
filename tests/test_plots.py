@@ -5,18 +5,15 @@ import mujoco as mj
 import numpy as np
 import pytest
 
-from mppi.__main__ import ControllerConfig, build, load
+from mppi.experiment import build, load
 from simulation import runner
 from simulation.plant import MODELS, MujocoPlant
 from simulation.plots import PlotHistory, native_figures
 
 
 def example(name):
-    config = load(name)
-    sim = runner.SimulationConfig(**config["simulation"])
-    plant, _ = build(
-        config["task"], sim, ControllerConfig.from_mapping(config["controller"])
-    )
+    task, sim, cfg = load(name)
+    plant, _ = build(task, sim, cfg)
     return plant
 
 

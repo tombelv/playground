@@ -7,18 +7,12 @@ import numpy as np
 MODELS = Path(__file__).resolve().parents[1] / "models"
 
 
-def scene_path(scene):
+def scene_path(scene: str) -> Path:
     """Resolve local XML or a pinned Menagerie robot and optional entry point."""
     if scene.startswith("menagerie:"):
         robot, _, entry = scene.removeprefix("menagerie:").partition("/")
         return mm.get(robot).xml(entry or None)
     return MODELS / scene
-
-
-def load_model(scene, dt):
-    model = mj.MjModel.from_xml_path(str(scene_path(scene)))
-    model.opt.timestep = dt
-    return model
 
 
 class MujocoPlant:
@@ -39,13 +33,13 @@ class MujocoPlant:
     def _observe(self, data):
         return np.concatenate((data.qpos, data.qvel))
 
-    def state(self):
+    def state(self) -> np.ndarray:
         return self._observe(self.data)
 
-    def reset_nominal(self):
+    def reset_nominal(self) -> None:
         mj.mj_copyData(self.nominal, self.model, self.data)
 
-    def nominal_state(self):
+    def nominal_state(self) -> np.ndarray:
         return self._observe(self.nominal)
 
     def _actuator_controls(self, data, u):
@@ -55,13 +49,14 @@ class MujocoPlant:
         data.ctrl[:] = self._actuator_controls(data, u)
         mj.mj_step(self.model, data)
 
-    def advance_nominal(self, u):
+    def advance_nominal(self, u: np.ndarray) -> None:
         self._advance(self.nominal, u)
 
-    def step(self, u, t):
+    def step(self, u: np.ndarray, t: float) -> np.ndarray | None:
         if self.mocap is not None:
             self.data.mocap_pos[:] = self.mocap(t)
         self._advance(self.data, u)
+        return None
 
 
 class PandaPlant(MujocoPlant):
@@ -97,7 +92,7 @@ class PandaPlant(MujocoPlant):
             return u
         return data.ctrl + self.alpha * (u - data.ctrl)
 
-    def step(self, u, t):
+    def step(self, u: np.ndarray, t: float) -> np.ndarray:
         super().step(u, t)
         return self.data.ctrl.copy()
 

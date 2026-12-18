@@ -1,132 +1,49 @@
-"""Fixed-size MuJoCo Warp worlds, driven from JAX through Warp FFI."""
+"""Evaluate sampled control sequences with MuJoCo Warp dynamics."""
 
 import jax
 import jax.numpy as jnp
-import mujoco_warp as mjw
-import warp as wp
+import mujoco as mj
+from sbmpc import BaseObjective
 
-Matrix = wp.array2d[wp.float32]
+from simulation.runner import SimulationConfig
 
 
-def _operators(model, n, substeps, feedback):
-    """Capture physics once. Only (q,v,u) vary for these autonomous, stateless actuators."""
-    if model.na:
-        raise ValueError("The rollout state needs actuator activation for this model")
-    wp.init()
-    device = wp.device_from_jax(jax.devices()[0])
-    with wp.ScopedDevice(device):
-        m = mjw.put_model(model)
-        d, out = (mjw.make_data(model, nworld=n) for _ in range(2))
-        bc = mjw.create_backward_context(m, d) if feedback else None
-
-        # Graph replay uses fixed addresses, so retain the backing allocations.
-        buffers = (m, d, out, bc)
-
-        def advance():
-            mjw.step(m, d, out, bc=bc)
-
-        def capture(fn):
-            fn()
-            with wp.ScopedCapture(device=device) as cap:
-                fn()
-            return cap.graph
-
-        # Cross the JAX/Warp boundary once per control interval. Store only
-        # q and v at substep boundaries when the reverse sweep will need them.
-        rows = n * (substeps + 1) if feedback else n
-        qs = wp.empty((rows, model.nq), dtype=float)
-        vs = wp.empty((rows, model.nv), dtype=float)
-
-        def interval():
-            for j in range(substeps):
-                if feedback:
-                    wp.copy(qs[j * n : (j + 1) * n], d.qpos)
-                    wp.copy(vs[j * n : (j + 1) * n], d.qvel)
-                advance()
-                if j + 1 < substeps:
-                    wp.copy(d.qpos, out.qpos)
-                    wp.copy(d.qvel, out.qvel)
-            wp.copy(qs[rows - n :], out.qpos)
-            wp.copy(vs[rows - n :], out.qvel)
-
-        graph = capture(interval)
-
-        def forward(q: Matrix, v: Matrix, u: Matrix, y: Matrix, z: Matrix):
-            wp.copy(d.qpos, q)
-            wp.copy(d.qvel, v)
-            wp.copy(d.ctrl, u)
-            wp.capture_launch(graph)
-            wp.copy(y, qs)
-            wp.copy(z, vs)
-
-        def bind(fn, outputs):
-            return wp.jax_callable(
-                fn,
-                num_outputs=2,
-                output_dims=outputs,
-                graph_mode=wp.JaxCallableGraphMode.NONE,
-            )
-
-        primal = bind(forward, {"y": (rows, model.nq), "z": (rows, model.nv)})
-        if not feedback:
-            return primal, None, buffers
-
-        gq = wp.zeros_like(d.qpos, requires_grad=False)
-        gv = wp.zeros_like(d.qvel, requires_grad=False)
-
-        def adjoint():
-            with wp.Tape() as tape:
-                advance()
-            tape.backward(grads={out.qpos: wp.clone(gq), out.qvel: wp.clone(gv)})
-            wp.copy(gq, d.qpos.grad)
-            wp.copy(gv, d.qvel.grad)
-            tape.zero()
-
-        def reverse_interval():
-            for j in reversed(range(substeps)):
-                wp.copy(d.qpos, qs[j * n : (j + 1) * n])
-                wp.copy(d.qvel, vs[j * n : (j + 1) * n])
-                adjoint()
-
-        backward_graph = capture(reverse_interval)
-
-        def backward(
-            q: Matrix,
-            v: Matrix,
-            u: Matrix,
-            dy: Matrix,
-            dz: Matrix,
-            dq: Matrix,
-            dv: Matrix,
-        ):
-            wp.copy(qs, q)
-            wp.copy(vs, v)
-            wp.copy(d.ctrl, u)
-            wp.copy(gq, dy)
-            wp.copy(gv, dz)
-            wp.capture_launch(backward_graph)
-            wp.copy(dq, gq)
-            wp.copy(dv, gv)
-
-        return (
-            primal,
-            bind(backward, {"dq": (n, model.nq), "dv": (n, model.nv)}),
-            buffers,
-        )
+def prediction_steps(sim: SimulationConfig, substeps: int | None) -> int:
+    """Use the plant rate unless the task sets a different prediction rate."""
+    if substeps is None:
+        return sim.substeps
+    if type(substeps) is not int or substeps < 1:
+        raise ValueError("Prediction substeps must be a positive integer")
+    return substeps
 
 
 class WarpRollout:
     """Evaluate a plan per world. Scratch buffers belong to one controller."""
 
-    def __init__(self, model, objective, num_samples, substeps, use_gains=False):
+    def __init__(
+        self,
+        model: mj.MjModel,
+        objective: BaseObjective,
+        num_samples: int,
+        substeps: int,
+        use_gains: bool = False,
+    ) -> None:
+        if type(num_samples) is not int or num_samples < 1:
+            raise ValueError("num_samples must be a positive integer")
+        if type(substeps) is not int or substeps < 1:
+            raise ValueError("substeps must be a positive integer")
         if use_gains and (model.opt.density or model.opt.viscosity):
             raise ValueError(
                 "The Warp fork does not support fluid adjoints. Disable use_gains."
             )
-        self.forward, self.backward, self._buffers = _operators(
+        from ._warp import make_operators
+
+        self.forward, self.backward, self._buffers = make_operators(
             model, num_samples, substeps, use_gains
         )
         self.nq = model.nq
+        self.nx = model.nq + model.nv
+        self.nu = model.nu
         self.n = num_samples
         self.dt = model.opt.timestep * substeps
         self.stage = jax.vmap(objective.cost_and_constraints, in_axes=(0, 0, None))
@@ -140,9 +57,25 @@ class WarpRollout:
             jax.grad(objective.final_cost_and_constraints), in_axes=(0, None)
         )
 
-    def evaluate(self, state, controls, reference, *, gradients):
-        if controls.shape[0] != self.n:
-            raise ValueError("Warp world count must equal num_samples")
+    def evaluate(
+        self,
+        state: jax.Array,
+        controls: jax.Array,
+        reference: jax.Array,
+        *,
+        gradients: bool,
+    ) -> tuple[jax.Array, jax.Array | None]:
+        """Return (N,) costs and optional (N,nq+nv) gradients for a shared [q, v]."""
+        if state.shape != (self.nx,):
+            raise ValueError(f"Expected state [qpos, qvel] of length {self.nx}")
+        if (
+            controls.ndim != 3
+            or controls.shape[0] != self.n
+            or controls.shape[2] != self.nu
+        ):
+            raise ValueError(f"Expected controls of shape ({self.n}, H, {self.nu})")
+        if reference.ndim != 2 or reference.shape[0] != controls.shape[1] + 1:
+            raise ValueError("Expected H+1 reference rows")
         if gradients and self.backward is None:
             raise ValueError("Construct WarpRollout with use_gains=True")
 

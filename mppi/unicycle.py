@@ -23,11 +23,15 @@ class Objective(BaseObjective):
         self.effort = effort
         self.terminal = terminal
 
-    def running_cost(self, x, u, r):
-        return jnp.linalg.norm(x[:2] - r[:2]) + self.effort * jnp.linalg.norm(u)
+    def running_cost(
+        self, state: jax.Array, inputs: jax.Array, reference: jax.Array
+    ) -> jax.Array:
+        return jnp.linalg.norm(
+            state[:2] - reference[:2]
+        ) + self.effort * jnp.linalg.norm(inputs)
 
-    def final_cost(self, x, r):
-        return self.terminal * jnp.linalg.norm(x - r)
+    def final_cost(self, state: jax.Array, reference: jax.Array) -> jax.Array:
+        return self.terminal * jnp.linalg.norm(state - reference)
 
 
 def build(sim, controller, *, initial, target, limits, weights, scene="unicycle.xml"):
