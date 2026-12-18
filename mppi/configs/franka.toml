@@ -28,9 +28,10 @@ solver = "mppi"
 horizon = 20
 num_samples = 128
 num_control_points = 2
+spline_slope_scale = 1.0
 antithetic = 1.0  # 63 pairs + 1 unpaired + nominal
-horizon_annealing = 0.95  # Two knots at 5% and 100% of std_dev
+horizon_annealing = 0.08  # Joint target noise at the two knots is 1.25 and 25 mrad
 # Absolute joint targets in radians, starting at the Panda home keyframe.
 initial_guess = [0.0, 0.0, 0.0, -1.57079, 0.0, 1.57079, -0.7853]
-std_dev = [0.025, 0.025, 0.025, 0.025, 0.025, 0.025, 0.025]
+std_dev = [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
 temperature = 0.005
