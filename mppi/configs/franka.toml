@@ -3,7 +3,7 @@ kind = "franka"
 scene = "menagerie:franka_emika_panda/panda_nohand"
 target = [-0.5, -0.5, 0.3]  # World position of the attachment body (m)
 speed_limit = 1.5  # Soft joint speed threshold (rad/s)
-command_tau = 0.035  # Servo filter time constant (s). Zero bypasses filtering.
+command_tau = 0.035  # Low-pass filter (s), 0 to disable
 
 [task.prediction]
 substeps = 1  # One 20 ms Warp step per command
@@ -28,7 +28,7 @@ solver = "mppi"
 horizon = 20
 num_samples = 128
 num_control_points = 2
-antithetic = 1.0  # 63 pairs, one independent sample and the nominal plan
+antithetic = 1.0  # 63 pairs + 1 unpaired + nominal
 horizon_annealing = 0.95  # Two knots at 5% and 100% of std_dev
 # Absolute joint targets in radians, starting at the Panda home keyframe.
 initial_guess = [0.0, 0.0, 0.0, -1.57079, 0.0, 1.57079, -0.7853]

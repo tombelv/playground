@@ -1,32 +1,34 @@
-# MuJoCo control playground
+# MuJoCo playground
 
-[Robot tasks](docs/tasks.md) for [sbmpc](https://github.com/tombelv/sbmpc)
-with JAX or MuJoCo Warp prediction and native MuJoCo simulation.
+MuJoCo examples for [sbmpc](https://github.com/tombelv/sbmpc).
+We use MuJoCo Warp for the Panda and HalfCheetah predictions and
+JAX models for the Crazyflie and the unicycle.
 
-## Quick start
+## Installation
 
-Run from the repository root with [Pixi](https://pixi.sh/) and Git.
-**The default environment uses the CPU.** For GPU execution, select
-`-e cuda` on both `install` and `run`.
+You'll need [Pixi](https://pixi.sh/) and Git. Run the commands below
+from the `playground` directory.
 
-### NVIDIA GPU on Linux x86-64
-
-```bash
-nvidia-smi
-pixi install -e cuda
-pixi run -e cuda python -c "import jax; d = jax.devices()[0]; print(d.platform, d.device_kind)"
-pixi run -e cuda mppi franka --steps 200
-```
-
-Expect `gpu` and the NVIDIA device name. Franka and HalfCheetah also
-require [Warp GPU support](docs/running.md#cuda-setup-and-troubleshooting).
-
-### CPU on Linux x86-64 or Apple silicon
+### CPU (Linux x86-64 or Apple silicon)
 
 ```bash
 pixi install
 pixi run mppi unicycle --steps 100
 ```
+
+### CUDA (Linux x86-64)
+
+Pixi uses the CPU environment by default, even with an NVIDIA GPU.
+Include `-e cuda` each time you run an example.
+
+```bash
+pixi install -e cuda
+pixi run -e cuda python -c "import jax; print(jax.devices())"
+pixi run -e cuda mppi franka --steps 200
+```
+
+If JAX lists only CPU devices, or if the unicycle runs on the GPU but
+Franka fails, check the [JAX and Warp driver requirements](docs/running.md#cuda-setup-and-troubleshooting).
 
 ## Examples
 
@@ -36,12 +38,12 @@ pixi run mppi franka --steps 200 --output franka.npz
 pixi run mppi unicycle_cem --steps 100
 ```
 
-Presets run until **Esc** or **Ctrl+C** in the terminal unless you set
-`--steps`. Each step is one control period.
+`--steps` counts control periods (4 s for the Panda example).
+Without a step limit, press Esc or Ctrl+C in the terminal to stop.
 
-## Documentation
+The [task index](docs/tasks.md) links the presets to their implementations.
+To run a local copy, use `pixi run mppi path/to/config.toml`.
 
-- [Task index](docs/tasks.md) — implementations, presets and MuJoCo interfaces
-- [Configuration](docs/configuration.md) — TOML settings and prediction rates
-- [Running and recording](docs/running.md) — CUDA, viewers, scheduling and saved arrays
-- [Development](docs/development.md) — Python API, task registration and tests
+- [Configuration](docs/configuration.md)
+- [Viewers, control timing and recordings](docs/running.md)
+- [Python interface and adding a task](docs/development.md)

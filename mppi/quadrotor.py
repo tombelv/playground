@@ -20,8 +20,7 @@ def prediction_step(plant) -> DiscreteModel:
     gravity = jnp.asarray(model.opt.gravity)
     gear = jnp.asarray(model.actuator_gear)
 
-    # One free-flight step per command. MuJoCo integrates drag and contacts
-    # at the physics rate. Both models apply the same rotor saturation.
+    # We keep rotor saturation in the prediction and neglect drag and contacts.
     def step(x, u, dt):
         q, omega = x[3:7], x[10:13]
         forces = jnp.clip(allocation @ u, 0, max_thrust)
@@ -43,9 +42,8 @@ class Objective(QuadraticObjective):
     """Track the reference velocity with a proportional position correction."""
 
     def __init__(self, velocity, angular_velocity, effort, terminal, position_gain=1.0):
-        # Reference rows start with the 13-state target (world position,
-        # wxyz quaternion, world velocity, body rates) and four hover inputs.
-        # The obstacle task appends sphere centres to this same layout.
+        # ref = [p_W, quat_wxyz, v_W, omega_B, u_hover] (17 entries).
+        # quadrotor_obstacles appends the sphere positions.
         position, attitude, speed, spin = terminal
         super().__init__(
             running=[
@@ -58,8 +56,7 @@ class Objective(QuadraticObjective):
             ],
             terminal=[
                 QuadraticCost(lambda x, r: x[:3] - r[:3], position),
-                # Use the vector part of the relative quaternion so the
-                # quadratic attitude cost is invariant to quaternion sign.
+                # Squaring the vector part gives the same cost for q and -q.
                 QuadraticCost(
                     lambda x, r: quat_product(quat_inverse(x[3:7]), r[3:7])[1:],
                     attitude,

@@ -1,7 +1,5 @@
 # Running and recording
 
-[Quick start](../README.md) · [Configuration](configuration.md) · [Task index](tasks.md)
-
 ```bash
 pixi run mppi --help
 pixi run mppi unicycle --steps 100
@@ -15,9 +13,9 @@ simulation running.
 
 ## CUDA setup and troubleshooting
 
-Install the `cuda` environment in `playground`. A separate `sbmpc`
-checkout has its own Pixi environments. The GPU runs prediction and
-optimization. Native MuJoCo simulation runs on the CPU.
+The playground has its own Pixi environment, even if you have already
+installed `sbmpc`. With CUDA enabled, the controller runs on the GPU
+and MuJoCo simulates the robot on the CPU.
 
 | Linux x86-64 component | Required hardware and driver |
 | --- | --- |
@@ -32,17 +30,25 @@ pixi run -e cuda python -c "import jax, warp as wp; print(wp.device_from_jax(jax
 pixi run -e cuda mppi franka --steps 200
 ```
 
-[JAX and Warp](../mppi/_warp.py) use the same device. Expect `gpu` and
-the model name from JAX, then a device such as `cuda:0` from Warp.
+The playground [selects the Warp device](../mppi/_warp.py) from the first
+JAX device. On a single GPU, the two checks should print the GPU model
+and `cuda:0`.
 
-- **CPU selected** — use `-e cuda` on every run or select
-  `.pixi/envs/cuda/bin/python` in the IDE. Check GPU visibility in the
-  same container or compute job, including `CUDA_VISIBLE_DEVICES`.
-- **JAX initialization** — check `JAX_PLATFORMS` and conflicting libraries
-  in `LD_LIBRARY_PATH`. To surface initialization errors, run
-  `JAX_PLATFORMS=cuda pixi run -e cuda python -c "import jax; print(jax.devices())"`.
-- **Only Warp fails** — verify the driver against the Warp row above and
-  run `pixi run -e cuda test tests/test_warp_rollout.py`.
+If JAX reports `cpu`, check which Python interpreter you are running.
+The CUDA environment uses `.pixi/envs/cuda/bin/python`. On a cluster,
+run `nvidia-smi` inside the job and check `CUDA_VISIBLE_DEVICES`.
+A system CUDA installation on `LD_LIBRARY_PATH` can also override the
+libraries installed by Pixi.
+
+To see why JAX failed to initialize CUDA, request it explicitly.
+
+```bash
+JAX_PLATFORMS=cuda pixi run -e cuda python -c "import jax; print(jax.devices())"
+```
+
+If JAX finds the GPU but Warp fails, check the driver version. The
+Warp wheel requires a newer driver than the JAX CUDA 12 plugin.
+`pixi run -e cuda test tests/test_warp_rollout.py` tests both together.
 
 ## Viewers
 
@@ -57,26 +63,29 @@ history is capped at 1,000 points and 100 Hz, independent of viewer FPS.
 
 ## Synchronous and asynchronous control
 
-Both modes wait for the first solve, including compilation.
+In `sync` mode MuJoCo waits for each solve. With the viewer open, the
+simulation tries to keep up with real time. Headless runs go as fast as
+the controller and physics allow.
 
-| Behaviour | `sync` (default) | `async` |
-| --- | --- | --- |
-| Simulation clock | Unpaced headless, real-time target with a viewer | Real-time target in both cases |
-| Solve in progress | Physics waits | Physics continues with the active command and gain |
-| Next control period | Always solve | Skip the update if the worker is busy |
-| Command application | Start of the control period | First physics step after completion |
+In `async` mode MuJoCo waits for the first solve so that compilation
+finishes before the clock starts. It then runs in real time, even
+without a viewer. If a solve takes longer than one control period, the
+simulator keeps the current command and skips the next update. It never
+queues solves.
 
-In `async` mode, each solve after the first incurs at least one physics
-step of delay. On receipt of a gain, the simulator initializes the nominal
-trajectory from the state at **application time**. Feedback corrections
-precede input clipping and any task-specific filtering.
+The simulator checks for a result before each physics step. This adds
+at least one step of delay after the first solve. When the result includes
+a feedback gain, the nominal trajectory starts from the measured state
+at the time the command takes effect. The simulator applies the feedback
+correction before clipping and filtering the command.
 
 ## Inspect a saved trajectory
 
-`--output` retains the full trajectory in memory until the run ends.
-For $P$ physics steps and $S$ solves, the NumPy archive uses the following indexing.
+With `--output`, the simulator keeps the trajectory in memory and writes
+the NumPy archive when the run ends. Here $P$ counts physics steps and
+$S$ counts solves.
 
-| Key | Rows | Convention |
+| Key | Rows | Contents |
 | --- | --- | --- |
 | `states` | $P+1$ | Includes the initial observation |
 | `controls` | $P$ | Applied commands, after clipping and any plant filtering |
@@ -86,8 +95,10 @@ For $P$ physics steps and $S$ solves, the NumPy archive uses the following index
 | `command_ticks` | $P$ | Source control period for each applied command |
 | `dt`, `substeps`, `mode` | Scalars | Physics timestep, steps per period and scheduling mode |
 
-An async solve can finish after the final physics step. Use `command_ticks`
-to recover command age in seconds for the recording above.
+In async mode the last solve may finish too late to apply its command.
+The difference between the physics step and the start of the corresponding
+solve gives the command age. For the `async.npz` example above, `age` is
+in seconds.
 
 ```python
 import numpy as np
@@ -97,5 +108,5 @@ physics_ticks = np.arange(len(run["controls"]))
 age = (physics_ticks - run["command_ticks"] * run["substeps"]) * run["dt"]
 ```
 
-The terminal median excludes the first solve. Open-ended runs without
-`--output` retain at most 1,024 solve times.
+The median printed in the terminal excludes the first solve. For an
+unlimited run without `--output`, it covers at most the last 1,024 solves.

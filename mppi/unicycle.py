@@ -10,8 +10,7 @@ from simulation.plant import UnicyclePlant, scene_path
 @jax.jit
 def step(x: jax.Array, u: jax.Array, dt: float) -> jax.Array:
     """Exact discrete transition for a constant body speed and turn rate."""
-    # Integrate the commanded body twist over one control period. The MuJoCo
-    # plant resolves forward speed into world-frame servo targets at each tick.
+    # jnp.sinc includes pi in its argument. This also covers zero yaw rate.
     half_turn = 0.5 * dt * u[1]
     heading = x[2] + half_turn
     distance = dt * u[0] * jnp.sinc(half_turn / jnp.pi)
@@ -25,8 +24,6 @@ class Objective(BaseObjective):
         self.effort = effort
         self.terminal = terminal
 
-    # Both costs use unsquared norms. Yaw enters only at the terminal
-    # state. The difference is unwrapped, so yaw targets 0 and 2π differ.
     def running_cost(
         self, state: jax.Array, inputs: jax.Array, reference: jax.Array
     ) -> jax.Array:
@@ -35,6 +32,7 @@ class Objective(BaseObjective):
         ) + self.effort * jnp.linalg.norm(inputs)
 
     def final_cost(self, state: jax.Array, reference: jax.Array) -> jax.Array:
+        # Yaw is unwrapped here. Targets of 0 and 2π give different costs.
         return self.terminal * jnp.linalg.norm(state - reference)
 
 

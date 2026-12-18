@@ -1,7 +1,5 @@
 # Task index
 
-[Quick start](../README.md) · [Configuration](configuration.md) · [Running and recording](running.md)
-
 | Task implementation | TOML presets | MuJoCo interface |
 | --- | --- | --- |
 | [Panda reaching](../mppi/franka.py) | [franka](../mppi/configs/franka.toml) | [Joint position servos](../simulation/plant.py) |

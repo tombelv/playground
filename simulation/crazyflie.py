@@ -35,8 +35,7 @@ class CrazyfliePlant(MujocoPlant):
         self.hover = np.array([weight, 0, 0, 0])
         self.max_thrust = max_thrust
         self.mixer = self.model.actuator_gear[:, 2:].T.copy()
-        # The controller and recorded controls use N and mN·m. The MuJoCo
-        # gears use SI units and the recorded rotor_thrusts are in N.
+        # Convert moments from N·m to mN·m for the controller. Thrust stays in N.
         self.mixer[1:] *= 1000
         self.allocation = np.linalg.inv(self.mixer)
         self.bounds = (

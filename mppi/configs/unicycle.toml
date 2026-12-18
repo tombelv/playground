@@ -1,10 +1,10 @@
 [task]
 kind = "unicycle"
 scene = "unicycle.xml"
-# Pose order for initial, target and recorded states is x (m), y (m), yaw (rad).
+# Pose [x (m), y (m), yaw (rad)]
 initial = [2.0, 2.0, 0.0]
 target = [0.0, 0.0, 3.14159265]
-limits = [1.0, 1.0]  # Symmetric bounds on forward speed (m/s) and yaw rate (rad/s)
+limits = [1.0, 1.0]  # Max |v| (m/s) and |yaw rate| (rad/s)
 
 [task.weights]
 effort = 1.0

@@ -11,7 +11,7 @@ iterations = 12
 ls_iterations = 32
 
 [task.weights]
-# effort and std_dev follow motor order — rear thigh, shin, foot, then front thigh, shin, foot.
+# Motor order [bthigh, bshin, bfoot, fthigh, fshin, ffoot] for effort and std_dev.
 tracking = [300.0, 150.0, 700.0]
 terminal = [300.0, 150.0, 700.0]
 # Penalize front shin and foot effort to avoid locking the leg at its limits.

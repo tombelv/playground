@@ -6,7 +6,7 @@ scene = "menagerie:bitcraze_crazyflie_2"
 center = [0.0, 0.0, 0.65]
 radius = 0.55
 period = 8.0  # Lap duration at cruise speed (s)
-ramp_time = 2.0  # Linear speed ramp (s). Two laps take 2 * period + ramp_time / 2.
+ramp_time = 2.0  # Linear speed ramp (s)
 
 [task.obstacles]
 radius = 0.08
@@ -24,7 +24,7 @@ max_thrust = 0.14        # N per rotor
 [task.weights]
 position_gain = 4.0  # Position error to velocity correction (1/s)
 velocity = 5.0
-avoidance = 3000.0  # Squared intrusion into penalty_range, including at the terminal state
+avoidance = 3000.0  # Also applies at the terminal state
 angular_velocity = 0.1
 effort = [10.0, 10.0, 10.0, 100.0]
 # Position, attitude, linear velocity and angular velocity
