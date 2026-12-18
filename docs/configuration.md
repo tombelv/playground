@@ -66,7 +66,7 @@ for fields omitted from `[simulation]`.
 | `substeps` | `1` | Simulation steps per control period. |
 | `steps` | Until stopped | Positive number of control periods. |
 | `mode` | `"sync"` | Wait for each solve or use `"async"` to continue the simulation while the controller computes. See [timing](running.md#synchronous-and-asynchronous-control). |
-| `viewer` | `"none"` | Set `"web"` or `"native"` for a [viewer](running.md#viewers-and-cuda). |
+| `viewer` | `"none"` | Set `"web"` or `"native"` for a [viewer](running.md#viewers). |
 | `fps` | `30` | Viewer refresh rate in frames per second. |
 | `plot_seconds` | `5.0` | Live plot window in simulated seconds. Zero hides plots. |
 | `velocity_noise` | `0.0` | Standard deviation of the Gaussian noise added independently to each joint velocity after each simulation step. |

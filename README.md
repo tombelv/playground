@@ -7,8 +7,27 @@ quadrotor flight and locomotion.
 
 ## Quick start
 
-Install [Pixi](https://pixi.sh/) and Git, then run these commands from
-the `playground` directory.
+Install [Pixi](https://pixi.sh/) and Git, then choose an environment
+from the `playground` directory. **The default environment uses the CPU,
+even on a machine with an NVIDIA GPU.**
+
+### NVIDIA GPU on Linux x86-64
+
+Use `-e cuda` for both installation and execution. Installing the CUDA
+environment leaves the default environment unchanged.
+
+```bash
+nvidia-smi
+pixi install --locked -e cuda
+pixi run -e cuda python -c "import jax; d = jax.devices()[0]; print(d.platform, d.device_kind)"
+pixi run -e cuda mppi unicycle --steps 100
+```
+
+The Python command should print `gpu` and the NVIDIA device name.
+See [CUDA setup and troubleshooting](docs/running.md#cuda-setup-and-troubleshooting)
+for driver requirements and device checks.
+
+### CPU on Linux x86-64 or Apple silicon
 
 ```bash
 pixi install --locked
@@ -19,6 +38,8 @@ The unicycle tracks a target pose for 100 control periods. The simulation
 runs without a viewer and prints the median solve time and final state.
 
 ## Run a simulation
+
+For GPU execution, use `pixi run -e cuda mppi` in the examples below.
 
 To watch a Crazyflie track a circular path among moving obstacles, open
 the web viewer.

@@ -32,17 +32,66 @@ Open-ended runs without `--output` retain the last 1,024 solve times and a
 bounded plot history. Recording keeps the full trajectory in memory, so set
 a step limit for long recordings.
 
-## Viewers and CUDA
+## CUDA setup and troubleshooting
+
+Use the `cuda` environment on Linux x86-64 with an NVIDIA GPU. Install it
+from the `playground` directory, even if you have installed CUDA support
+in a separate `sbmpc` checkout. Each repository has its own Pixi environments.
+
+| Component | GPU requirements |
+| --- | --- |
+| [JAX](https://docs.jax.dev/en/latest/installation.html) for all controllers | CUDA 12 plugin, NVIDIA driver 525 or newer and compute capability 5.2 or higher |
+| [Warp 1.20.1](https://github.com/NVIDIA/warp/tree/v1.20.1#installing) for Franka and HalfCheetah predictions | CUDA 13 build, NVIDIA driver 580 or newer and a Turing GPU or newer (compute capability 7.5 or higher) |
+
+Pixi installs the Python packages and runtime libraries. The NVIDIA driver
+must be available on the host. Check the driver and the device selected
+by JAX before running a simulation.
+
+```bash
+nvidia-smi
+pixi install --locked -e cuda
+pixi run -e cuda python -c "import jax; d = jax.devices()[0]; print(d.platform, d.device_kind)"
+pixi run -e cuda mppi unicycle --steps 100
+```
+
+Expect `gpu` and the NVIDIA device name. For Franka and HalfCheetah,
+check the [Warp device](../mppi/_warp.py) that corresponds to the first
+JAX device. The Python check should print a device such as `cuda:0`.
+
+```bash
+pixi run -e cuda python -c "import jax, warp as wp; print(wp.device_from_jax(jax.devices()[0]))"
+pixi run -e cuda mppi franka --steps 200
+```
+
+The GPU runs the controller and trajectory predictions. The MuJoCo
+simulation of the robot runs on the CPU.
+
+### If the controller uses the CPU
+
+1. Confirm that `nvidia-smi` lists the GPU in the same terminal, container
+   or compute job as the simulation.
+2. Use `pixi run -e cuda mppi` for every GPU run. A plain `pixi install`
+   selects the [default environment](https://pixi.prefix.dev/latest/reference/cli/pixi/install/).
+   In an IDE or notebook, select `.pixi/envs/cuda/bin/python`.
+3. Check that `CUDA_VISIBLE_DEVICES` exposes the GPU and `JAX_PLATFORMS`
+   allows CUDA. To see CUDA initialization errors, run
+   `JAX_PLATFORMS=cuda pixi run -e cuda python -c "import jax; print(jax.devices())"`.
+   Check for conflicting CUDA libraries on `LD_LIBRARY_PATH`.
+4. If JAX reports a GPU but Warp fails, check the Warp requirements above.
+   Run `pixi run -e cuda test tests/test_warp_rollout.py` to exercise the
+   connection between JAX and Warp.
+
+## Viewers
 
 The web viewer opens MuJoCo Studio in a local browser. On macOS, launch
-the native viewer with `mjpython`. The CUDA environment is available on Linux.
+the native viewer with `mjpython`.
 
 | Platform | Command |
 | --- | --- |
 | macOS or Linux, web | `pixi run mppi franka --viewer web` |
 | macOS, native | `pixi run mjpython -m mppi franka --viewer native` |
 | Linux, native | `pixi run mppi franka --viewer native` |
-| Linux, CUDA | `pixi run -e cuda mppi half_cheetah_vel --steps 600` |
+| Linux, CUDA and web | `pixi run -e cuda mppi half_cheetah_vel --viewer web` |
 
 ## Live plots
 
