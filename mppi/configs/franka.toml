@@ -1,0 +1,36 @@
+[task]
+kind = "franka"
+scene = "menagerie:franka_emika_panda/panda_nohand"
+target = [-0.5, -0.5, 0.3]
+speed_limit = 1.5  # Soft joint speed threshold (rad/s)
+command_tau = 0.035  # Position command filter time constant (seconds)
+
+[task.prediction]
+substeps = 1  # One 20 ms Warp step per command
+integrator = "euler"
+contacts = false  # Free-space reaching. Native simulation keeps collisions.
+armature_scale = 50.0  # Prediction only, tuned for the 20 ms Euler step
+
+[task.weights]
+position_error = 15.0
+velocity = 0.05
+overspeed = 200.0
+terminal = 1000.0
+
+[simulation]
+mode = "sync"
+dt = 0.002
+substeps = 10
+viewer = "none"
+
+[controller]
+solver = "mppi"
+horizon = 20
+num_samples = 128
+num_control_points = 2
+antithetic = 1.0  # Pair as many perturbations as possible
+horizon_annealing = 0.95  # Two knots at 5% and 100% of std_dev
+# Absolute joint targets in radians, starting at the Panda home keyframe.
+initial_guess = [0.0, 0.0, 0.0, -1.57079, 0.0, 1.57079, -0.7853]
+std_dev = [0.025, 0.025, 0.025, 0.025, 0.025, 0.025, 0.025]
+temperature = 0.005

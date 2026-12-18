@@ -1,0 +1,36 @@
+[task]
+kind = "locomotion"
+scene = "dm_control/cheetah.xml"
+cheetah_reset_seed = 42
+objective = "velocity"
+target = [0.8, -0.12, 0.0]
+
+[task.prediction]
+substeps = 1
+iterations = 12
+ls_iterations = 32
+
+[task.weights]
+# Forward velocity, root height displacement and pitch. The target stays constant.
+tracking = [300.0, 150.0, 700.0]
+terminal = [300.0, 150.0, 700.0]
+# Penalize front shin and foot effort to avoid locking the leg at its limits.
+effort = [1.0, 1.0, 1.0, 1.0, 15.0, 3.0]
+
+[simulation]
+mode = "sync"
+dt = 0.01
+substeps = 1
+viewer = "none"
+
+[controller]
+solver = "mppi"
+horizon = 15
+num_samples = 500
+antithetic = 1.0
+horizon_annealing = 0.5  # Ramp from 50% to 100% of std_dev
+# Correlate exploration over the 15-step horizon with six spline knots.
+num_control_points = 6
+std_dev = [0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+temperature = 0.1
+use_gains = false

@@ -1,0 +1,26 @@
+[task]
+kind = "unicycle"
+scene = "unicycle.xml"
+initial = [2.0, 2.0, 0.0]
+target = [0.0, 0.0, 3.14159265]
+limits = [1.0, 1.0]
+
+[task.weights]
+effort = 1.0
+terminal = 500.0
+
+[simulation]
+mode = "sync"
+dt = 0.002
+substeps = 10
+viewer = "none"
+
+[controller]
+solver = "cem"
+horizon = 100
+num_samples = 512
+std_dev = [0.1, 0.1]
+num_elites = 32
+num_iterations = 4
+num_control_points = 5
+seed = 420

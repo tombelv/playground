@@ -1,0 +1,41 @@
+[workspace]
+name = "playground"
+channels = ["conda-forge"]
+platforms = ["osx-arm64", "linux-64"]
+
+[dependencies]
+python = "3.14.*"
+
+[pypi-dependencies]
+sbmpc = { git = "https://github.com/tombelv/sbmpc.git", branch = "main" }
+mujoco-warp = { git = "https://github.com/tombelv/mujoco_warp.git", branch = "differentiability" }
+warp-lang = {version = "==1.20.1", index = "https://pypi.nvidia.com/"}
+jax = "==0.12.1"
+pytest = "*"
+glfw = "*"
+mujoco-menagerie = "==2026.12.0"
+
+[tasks]
+prefetch-models = "mujoco-menagerie prefetch bitcraze_crazyflie_2 franka_emika_panda"
+mppi = "python -m mppi"
+test = "python -m pytest -q"
+
+[target.osx-arm64.pypi-dependencies]
+mujoco-core = {url = "https://files.pythonhosted.org/packages/84/00/fb1e523ebe722ef9422e2e2cdc20c1256648b4e68dda9ca8a2c3a8710e85/mujoco_core-4.2.0-cp314-cp314-macosx_11_0_arm64.whl#sha256=19ee5701dcbb38893329c229070e6067a3fd13e278898f22b81a1cf6d57f0a25"}
+mujoco-studio = {url = "https://files.pythonhosted.org/packages/35/a9/082d4a9118e0446133f2cdfa04cf729d9202d630977b82e5ad7cb10229f1/mujoco_studio-4.2.0-cp314-cp314-macosx_11_0_arm64.whl#sha256=b245c69b9b4a6cafb8c5c6d19cd6f53c816c42ac89c42ca9e9152cc5a45bf1fc"}
+mujoco-studio-wasm = {url = "https://files.pythonhosted.org/packages/2b/2e/e456e7f32e6e295e6f5fd465ed122fb3dd93a0c9152ddc540d1dfcdc1f00/mujoco_studio_wasm-4.2.0-py3-none-any.whl#sha256=3a78bad4e8e8f80368f5293fd5e0a4760de12f9023e4f8c4976d6981e351cfe7"}
+
+
+[target.linux-64.pypi-dependencies]
+mujoco-core = {url = "https://files.pythonhosted.org/packages/1c/33/3e57fafa3930990cddf0fc50f2b03f429a852c05bed17c0dc381c6c31ed2/mujoco_core-4.2.0-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl#sha256=41323e84f384ada5f2fa753d0ce507611676671d12456a17b1a53e043f90c2f4"}
+mujoco-studio = {url = "https://files.pythonhosted.org/packages/0b/f1/f2a8160cbbf902e561c040590cedeafb30ecf8567d8c4ad8833a8d493d80/mujoco_studio-4.2.0-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl#sha256=b609155e17b46385bf064c87198ae1d0441482b0a6ac41f5548ad5dfac3bd7f8"}
+mujoco-studio-wasm = {url = "https://files.pythonhosted.org/packages/2b/2e/e456e7f32e6e295e6f5fd465ed122fb3dd93a0c9152ddc540d1dfcdc1f00/mujoco_studio_wasm-4.2.0-py3-none-any.whl#sha256=3a78bad4e8e8f80368f5293fd5e0a4760de12f9023e4f8c4976d6981e351cfe7"}
+
+[feature.cuda]
+platforms = ["linux-64"]
+
+[feature.cuda.pypi-dependencies]
+jax = { version = "==0.12.1", extras = ["cuda12"] }
+
+[environments]
+cuda = ["cuda"]

@@ -1,0 +1,50 @@
+[task]
+kind = "quadrotor_obstacles"
+scene = "menagerie:bitcraze_crazyflie_2"
+
+[task.circle]
+center = [0.0, 0.0, 0.65]
+radius = 0.55
+period = 8.0
+ramp_time = 2.0
+
+[task.obstacles]
+radius = 0.08
+# Penalize the drone center within this distance of a sphere's surface (m).
+penalty_range = 0.12
+# Each sphere follows the circle with [radial, vertical] offsets in metres.
+offsets = [[0.0, 0.04], [0.0, -0.04], [-0.04, 0.04]]
+# Revolutions per reference lap, negative for oncoming obstacles.
+turns = -0.3333333333333333
+
+[task.rotors]
+arm_length = 0.046       # centre to rotor (m)
+thrust_to_torque = 0.006 # reaction torque per unit thrust (m)
+max_thrust = 0.14        # N per rotor
+
+[task.weights]
+position_gain = 4.0
+velocity = 5.0
+avoidance = 3000.0
+angular_velocity = 0.1
+effort = [10.0, 10.0, 10.0, 100.0]
+# Position, attitude, linear velocity and angular velocity
+terminal = [40.0, 1.0, 5.0, 0.1]
+
+[simulation]
+mode = "sync"
+dt = 0.002
+substeps = 10
+viewer = "none"
+
+[controller]
+solver = "mppi"
+horizon = 25
+num_samples = 1024
+antithetic = 1.0
+num_control_points = 5
+# Collective thrust (N), roll, pitch and yaw moments (mN m)
+std_dev = [0.02, 0.02, 0.02, 0.01]
+initial_guess = [0.26487, 0.0, 0.0, 0.0]
+temperature = 0.02
+use_gains = false

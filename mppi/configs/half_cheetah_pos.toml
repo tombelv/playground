@@ -1,0 +1,30 @@
+[task]
+kind = "locomotion"
+scene = "dm_control/cheetah.xml"
+cheetah_reset_seed = 42
+objective = "position"
+target = [3.0, 0.0, 0.0]
+
+[task.prediction]
+substeps = 1
+iterations = 12
+ls_iterations = 32
+
+[task.weights]
+tracking = [1.0, 1.0, 1.0]
+terminal = [100.0, 100.0, 100.0]
+effort = 0.01
+
+[simulation]
+mode = "sync"
+dt = 0.01
+substeps = 1
+viewer = "none"
+
+[controller]
+solver = "mppi"
+horizon = 30
+num_samples = 64
+std_dev = [0.2, 0.2, 0.2, 0.2, 0.2, 0.2]
+temperature = 0.01
+use_gains = false
