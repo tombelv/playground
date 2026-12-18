@@ -5,22 +5,15 @@ unicycle, fly a Crazyflie, move a Franka arm or control HalfCheetah.
 
 ## First run
 
-Install [Pixi](https://pixi.sh/) and Git. You only need to clone this
-repository. Pixi downloads [sbmpc](https://github.com/tombelv/sbmpc)
-and the [MuJoCo Warp fork](https://github.com/tombelv/mujoco_warp/tree/differentiability)
-from GitHub.
-
-From the `playground` directory, run the unicycle without a viewer.
-The model is included in the repository.
+With [Pixi](https://pixi.sh/) and Git installed, run the unicycle
+from the `playground` directory.
 
 ```bash
 pixi install --locked
 pixi run mppi unicycle --steps 100
 ```
 
-The terminal prints the median solve time and final state. The first
-solve includes compilation. Crazyflie and Franka download their models
-on first use.
+The terminal prints the median solve time and final state.
 
 ## Try another experiment
 
