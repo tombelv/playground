@@ -72,13 +72,15 @@ corrects the command using the difference between measured and nominal states.
 
 ## Development environment
 
-The [Pixi manifest](../pixi.toml) specifies the dependencies.
-[`pixi.lock`](../pixi.lock) records the exact package versions and Git
-commits. Run these commands from the repository root.
+The [Pixi manifest](../pixi.toml) defines the dependencies for each
+environment. `pixi install` reuses compatible versions from
+[`pixi.lock`](../pixi.lock) and resolves changes to the manifest.
+Run these commands from the repository root.
 
 | Task | Command |
 | --- | --- |
-| Install the locked environment | `pixi install --locked` |
+| Install the CPU environment | `pixi install` |
+| Install the [CUDA environment](running.md#cuda-setup-and-troubleshooting) on Linux x86-64 | `pixi install -e cuda` |
 | Check formatting, lint, types and simulations | `pixi run check` |
 | Run all tests | `pixi run test` |
 | Run the Franka tests | `pixi run test tests/test_franka.py` |

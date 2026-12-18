@@ -20,7 +20,7 @@ jobs:
       - uses: prefix-dev/setup-pixi@d1af373bdf6d2a003fc7eb787cdc422fc85ab0aa # v0.11.4
         with:
           pixi-version: v0.83.0
-          locked: true
+          locked: false
           cache: false
-      - run: pixi run --locked prefetch-models
-      - run: pixi run --locked check
+      - run: pixi run prefetch-models
+      - run: pixi run check

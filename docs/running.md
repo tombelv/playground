@@ -49,7 +49,7 @@ by JAX before running a simulation.
 
 ```bash
 nvidia-smi
-pixi install --locked -e cuda
+pixi install -e cuda
 pixi run -e cuda python -c "import jax; d = jax.devices()[0]; print(d.platform, d.device_kind)"
 pixi run -e cuda mppi unicycle --steps 100
 ```

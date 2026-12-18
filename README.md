@@ -18,7 +18,7 @@ environment leaves the default environment unchanged.
 
 ```bash
 nvidia-smi
-pixi install --locked -e cuda
+pixi install -e cuda
 pixi run -e cuda python -c "import jax; d = jax.devices()[0]; print(d.platform, d.device_kind)"
 pixi run -e cuda mppi unicycle --steps 100
 ```
@@ -30,7 +30,7 @@ for driver requirements and device checks.
 ### CPU on Linux x86-64 or Apple silicon
 
 ```bash
-pixi install --locked
+pixi install
 pixi run mppi unicycle --steps 100
 ```
 
