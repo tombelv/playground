@@ -27,6 +27,8 @@ class Objective(QuadraticObjective):
         def excess_speed(x):
             return jax.nn.relu(jnp.abs(x[nq:]) - speed_limit)
 
+        # x = [q, qdot], u = absolute servo targets. position_error weights
+        # servo deflection (u - q). Cartesian tracking has unit running weight.
         super().__init__(
             running=[
                 QuadraticCost(lambda x, u, r: self.ee(x[:nq]) - r),
@@ -96,6 +98,8 @@ def build(
     command_tau=0.0,
 ):
     spec = mj.MjSpec.from_file(str(scene_path(scene)))
+    # Only the simulated arm filters commands. Warp applies each sampled
+    # target directly for the control interval, with the same servo limits.
     plant = PandaPlant(spec, command_tau)
     dynamics, substeps = _prediction_model(spec, sim, **(prediction or {}))
     rollout = WarpRollout(

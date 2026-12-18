@@ -13,8 +13,9 @@ class CrazyfliePlant(MujocoPlant):
         if not np.all(np.isfinite(params) & (params > 0)):
             raise ValueError("Rotor parameters must be finite and positive")
 
-        # Crazyswarm2 X layout. Each actuator applies its rotor's force and
-        # moment at the existing body-centred site, including reaction torque.
+        # Crazyswarm2 X layout and rotor order. Each actuator applies its
+        # force and moment at the body centre, including reaction torque.
+        # https://github.com/IMRCLab/crazyswarm2/blob/71c633c0ca00e89574e53ea3455f7209bbb55aa7/crazyflie_sim/crazyflie_sim/backend/np.py#L65-L74
         a = arm_length / np.sqrt(2)
         k = thrust_to_torque
         moments = [(-a, -a, -k), (-a, a, k), (a, a, -k), (a, -a, k)]
@@ -34,6 +35,8 @@ class CrazyfliePlant(MujocoPlant):
         self.hover = np.array([weight, 0, 0, 0])
         self.max_thrust = max_thrust
         self.mixer = self.model.actuator_gear[:, 2:].T.copy()
+        # The controller and recorded controls use N and mN·m. The MuJoCo
+        # gears use SI units and the recorded rotor_thrusts are in N.
         self.mixer[1:] *= 1000
         self.allocation = np.linalg.inv(self.mixer)
         self.bounds = (

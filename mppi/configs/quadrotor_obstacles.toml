@@ -5,13 +5,12 @@ scene = "menagerie:bitcraze_crazyflie_2"
 [task.circle]
 center = [0.0, 0.0, 0.65]
 radius = 0.55
-period = 8.0
-ramp_time = 2.0
+period = 8.0  # Lap duration at cruise speed (s)
+ramp_time = 2.0  # Linear speed ramp (s). Two laps take 2 * period + ramp_time / 2.
 
 [task.obstacles]
 radius = 0.08
-# Penalize the drone center within this distance of a sphere's surface (m).
-penalty_range = 0.12
+penalty_range = 0.12  # Clearance from the sphere surface (m)
 # Each sphere follows the circle with [radial, vertical] offsets in metres.
 offsets = [[0.0, 0.04], [0.0, -0.04], [-0.04, 0.04]]
 # Revolutions per reference lap, negative for oncoming obstacles.
@@ -23,9 +22,9 @@ thrust_to_torque = 0.006 # reaction torque per unit thrust (m)
 max_thrust = 0.14        # N per rotor
 
 [task.weights]
-position_gain = 4.0
+position_gain = 4.0  # Position error to velocity correction (1/s)
 velocity = 5.0
-avoidance = 3000.0
+avoidance = 3000.0  # Squared intrusion into penalty_range, including at the terminal state
 angular_velocity = 0.1
 effort = [10.0, 10.0, 10.0, 100.0]
 # Position, attitude, linear velocity and angular velocity

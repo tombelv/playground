@@ -1,31 +1,25 @@
 # MuJoCo control playground
 
-Run robot simulations with [sbmpc](https://github.com/tombelv/sbmpc)
-using MPPI, Feedback-MPPI or the cross-entropy method (CEM). The
-[seven presets](docs/tasks.md) cover planar motion, arm reaching,
-quadrotor flight and locomotion.
+[Robot tasks](docs/tasks.md) for [sbmpc](https://github.com/tombelv/sbmpc)
+with JAX or MuJoCo Warp prediction and native MuJoCo simulation.
 
 ## Quick start
 
-Install [Pixi](https://pixi.sh/) and Git, then choose an environment
-from the `playground` directory. **The default environment uses the CPU,
-even on a machine with an NVIDIA GPU.**
+Run from the repository root with [Pixi](https://pixi.sh/) and Git.
+**The default environment uses the CPU.** For GPU execution, select
+`-e cuda` on both `install` and `run`.
 
 ### NVIDIA GPU on Linux x86-64
-
-Use `-e cuda` for both installation and execution. Installing the CUDA
-environment leaves the default environment unchanged.
 
 ```bash
 nvidia-smi
 pixi install -e cuda
 pixi run -e cuda python -c "import jax; d = jax.devices()[0]; print(d.platform, d.device_kind)"
-pixi run -e cuda mppi unicycle --steps 100
+pixi run -e cuda mppi franka --steps 200
 ```
 
-The Python command should print `gpu` and the NVIDIA device name.
-See [CUDA setup and troubleshooting](docs/running.md#cuda-setup-and-troubleshooting)
-for driver requirements and device checks.
+Expect `gpu` and the NVIDIA device name. Franka and HalfCheetah also
+require [Warp GPU support](docs/running.md#cuda-setup-and-troubleshooting).
 
 ### CPU on Linux x86-64 or Apple silicon
 
@@ -34,39 +28,20 @@ pixi install
 pixi run mppi unicycle --steps 100
 ```
 
-The unicycle tracks a target pose for 100 control periods. The simulation
-runs without a viewer and prints the median solve time and final state.
-
-## Run a simulation
-
-For GPU execution, use `pixi run -e cuda mppi` in the examples below.
-
-To watch a Crazyflie track a circular path among moving obstacles, open
-the web viewer.
+## Examples
 
 ```bash
 pixi run mppi quadrotor_obstacles --viewer web
-```
-
-Press **Esc** or **Ctrl+C** in the terminal to stop. All presets run
-until stopped unless you specify `--steps`.
-
-To record four seconds of Franka Panda motion, save the trajectory as a
-NumPy archive.
-
-```bash
 pixi run mppi franka --steps 200 --output franka.npz
-```
-
-To run the unicycle with CEM, select the `unicycle_cem` preset.
-
-```bash
 pixi run mppi unicycle_cem --steps 100
 ```
 
+Presets run until **Esc** or **Ctrl+C** in the terminal unless you set
+`--steps`. Each step is one control period.
+
 ## Documentation
 
-- [Robot tasks](docs/tasks.md) — presets, robot models, commands and cost weights
-- [Configuration](docs/configuration.md) — TOML settings, control rates and sampling
-- [Running and recording](docs/running.md) — command-line options, viewers, CUDA and saved trajectories
-- [Development](docs/development.md) — Python examples, custom tasks, tests and licenses
+- [Task index](docs/tasks.md) — implementations, presets and MuJoCo interfaces
+- [Configuration](docs/configuration.md) — TOML settings and prediction rates
+- [Running and recording](docs/running.md) — CUDA, viewers, scheduling and saved arrays
+- [Development](docs/development.md) — Python API, task registration and tests

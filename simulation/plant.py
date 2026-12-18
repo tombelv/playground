@@ -82,6 +82,8 @@ class PandaPlant(MujocoPlant):
             spec.visual.global_.azimuth = 120
             spec.visual.global_.elevation = -40
         super().__init__(spec.compile())
+        # Discretize the first-order filter at the physics rate. step()
+        # returns the filtered targets for logging and live plots.
         self.alpha = (
             -np.expm1(-self.model.opt.timestep / command_tau) if command_tau else 1.0
         )

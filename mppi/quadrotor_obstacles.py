@@ -101,11 +101,15 @@ def build(sim, controller, *, scene, circle, obstacles, rotors, weights):
         extent=3 * course.radius,
         mocap=course.positions,
     )
+    # The spheres have no MuJoCo contacts. The cost measures clearance
+    # from the drone centre to the sphere surface and omits the drone radius.
     objective = MovingObstacles(
         obstacles["radius"] + obstacles["penalty_range"], **weights
     )
 
     def reference(i):
+        # Anchor the window to the simulation clock, including skipped
+        # control periods in async mode. The last row is the terminal target.
         t = sim.control_dt * (i + np.arange(controller.horizon + 1))
         positions = course.positions(t)
         ref = np.zeros((len(t), 17 + 3 * len(course.phases)))
