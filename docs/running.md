@@ -16,16 +16,15 @@ pixi run mppi mppi/configs/unicycle_cem.toml --steps 100
 | Option | Effect |
 | --- | --- |
 | `--steps N` | Stop after N control periods. N must be positive. |
-| `--forever` | Ignore the file's step limit. Use this or `--steps`. |
+| `--forever` | Ignore the step limit in the TOML file. Mutually exclusive with `--steps`. |
 | `--mode sync` or `--mode async` | Choose [when the simulator waits for a new command](#synchronous-and-asynchronous-control). |
 | `--viewer none`, `web` or `native` | Run headless, open MuJoCo Studio in a browser or open a native window. |
 | `--plot-seconds S` | Show S seconds of live history. Zero hides plots. |
 | `--output PATH` | Save the run as a NumPy archive. Use a filename ending in `.npz`. |
 
-**All presets run until stopped by default.** In the terminal where you started
-the simulation, press **Esc** once or use Ctrl+C. No Enter key is needed. This works with
-the web viewer, native viewer and headless runs. Closing a browser tab can leave
-the web server running. Use the terminal to end the simulation.
+All presets run until stopped by default. Press **Esc** or **Ctrl+C** in
+the terminal to stop a run, including when a viewer is open. Closing the
+browser tab can leave the web server running.
 
 A stop request takes effect between simulation steps. The simulator waits for the
 current control update to finish, closes the viewer and saves the recorded steps.
@@ -35,8 +34,8 @@ a step limit for long recordings.
 
 ## Viewers and CUDA
 
-The web viewer runs on your computer and opens in your browser. Use the native macOS
-launcher for a native window. The Linux CUDA environment is optional.
+The web viewer opens MuJoCo Studio in a local browser. On macOS, launch
+the native viewer with `mjpython`. The CUDA environment is available on Linux.
 
 | Platform | Command |
 | --- | --- |
@@ -56,7 +55,7 @@ In MuJoCo Studio, **Live plots** opens on the right beside **Inspector**.
 Click a heading to expand or collapse a chart, or click a legend label to
 hide a trace. Reopen the tab from **Plugins → Live plots**. The left Options
 panel starts hidden to leave room for the scene. Toggle it with **Tab**.
-The classic native viewer overlays the main charts on the right edge.
+The native viewer overlays the main charts on the right edge.
 
 Plots use simulation time in both sync and async modes. Commands include
 feedback corrections and input limits. On the Crazyflie, expand **Rotor
@@ -64,10 +63,10 @@ thrust** to see the four forces after allocation and clipping. **Solve time**
 shows the most recently completed control update, including compilation on
 the first call.
 
-Set `plot_seconds = 5.0` in `[simulation]` to use the default five-second
-window. A command-line option overrides the file. Use `--plot-seconds 0` for the original
-viewer layout without plots. The history holds at most 1,000 samples at up to
-100 Hz and refreshes at the viewer frame rate. Headless runs skip plotting.
+The default history spans five seconds. Set `plot_seconds` under
+`[simulation]` to change the window, or use `--plot-seconds 0` to hide
+the plots. The viewer stores up to 1,000 samples at up to 100 Hz and
+refreshes at the viewer frame rate. Headless runs skip plotting.
 
 ## Synchronous and asynchronous control
 
@@ -90,17 +89,19 @@ finishes before the simulation starts. After that, MuJoCo aims to run in
 real time, even without a viewer. It keeps applying the previous command
 and feedback gain while the controller computes the next ones.
 
-The simulation applies a new command and gain at the next simulation
-step and restarts the nominal trajectory from the current state. If
-`substeps = 1`, this introduces at least one simulation step of delay.
-If the controller is still busy at the start of a control period, it
-skips that update. It uses the latest state and reference when it starts
-the next one. Differences in solve time can change the trajectory even
-with the same random seed.
+At each simulation step, the simulator checks for a completed solve.
+When a result is available, it applies the command and gain and restarts
+the nominal trajectory from the measured state. After the first solve,
+each command arrives at least one simulation step after sampling the state.
+
+If a solve is in progress at the start of a control period, the simulator
+skips that update. The next solve uses the latest state and reference.
+Variations in solve time can affect the trajectory even with a fixed seed.
 
 In both modes, reaching the step limit gives `steps * substeps` simulation steps.
 Stopping early can leave a partial control period. The displayed median omits
-the first solve.
+the first solve. For open-ended runs without recording, the median
+uses the most recent 1,024 solves once the history fills.
 
 From Python, omit `SimulationConfig.steps` for an open-ended run. For example,
 pass `should_stop=event.is_set` to `run` and call `event.set()` from another

@@ -1,11 +1,12 @@
-# Extend the playground
+# Playground development
 
 [Quick start](../README.md) · [Robot tasks](tasks.md) · [Configuration](configuration.md)
 
 ## Run a preset from Python
 
-The command line and the tests use the same [experiment setup](../mppi/experiment.py).
-For a short simulation without a viewer, load a preset and override its duration.
+Use [`mppi.experiment`](../mppi/experiment.py) to load a preset and
+build the plant and controller. This example runs 100 control periods
+without a viewer.
 
 ```python
 from dataclasses import replace
@@ -19,18 +20,24 @@ plant, policy = build(task, sim, cfg)
 trajectory = run(plant, policy, sim)
 ```
 
-## Adding a task
+## Add a task
 
-Start with a [task module](../mppi) and a [TOML preset](../mppi/configs).
-The task's `build` function returns three objects.
+1. Create a module in [`mppi/`](../mppi) and a [TOML preset](../mppi/configs).
+2. Implement `build(sim, controller, **task)` in the module. Return
+   `(plant, rollout, reference)` as described below.
+3. Register the task name and relative module path in
+   [`TASKS`](../mppi/experiment.py). Set `task.kind` to that name.
+4. Run `pixi run test tests/test_presets.py` to exercise the preset.
 
-- The plant simulates the robot in MuJoCo.
-- The rollout predicts the motion and cost for each control sequence.
-- The reference function returns the target for a given control step.
+| Return value | Interface |
+| --- | --- |
+| `plant` | A [`MujocoPlant`](../simulation/plant.py) with the model, state and input limits |
+| `rollout` | An [sbmpc rollout](https://github.com/tombelv/sbmpc/blob/main/docs/rollouts.md#custom-rollouts) that evaluates candidate control sequences |
+| `reference` | A function of the control step index returning a target vector or a window of `horizon + 1` targets |
 
-Register the task's `kind` in [`TASKS`](../mppi/experiment.py).
-Check that `std_dev` and the input limits have one entry per control input
-and that the MuJoCo timestep matches `simulation.dt`.
+The experiment loader passes the fields under `[task]` as keyword arguments,
+excluding `kind`. Provide one `std_dev` value per input and set
+`simulation.dt` to the MuJoCo timestep.
 
 ## Prediction models
 
@@ -46,8 +53,8 @@ assumes that the dynamics do not depend explicitly on time, that the state
 is `[qpos, qvel]` and that the actuators have no internal state. Give each
 controller its own [WarpRollout](../mppi/warp_rollout.py) if several
 controllers run at the same time. The [Warp functions](../mppi/_warp.py)
-advance the model and compute derivatives over one control interval.
-`WarpRollout` calls them once per interval and sums costs over the horizon.
+advance the model and, when feedback is enabled, compute derivatives
+over one control interval. `WarpRollout` sums costs over the horizon.
 
 ## Costs and feedback
 
@@ -58,25 +65,27 @@ assigns a separate weight to each component. The unicycle uses
 
 The [simulation loop](../simulation/runner.py) accepts a plant and a function
 that returns the control command and an optional feedback gain matrix.
-For Feedback-MPPI, Warp computes how the cost of each trajectory changes
-with the initial state. The controller uses these gradients to compute the
-gain for the first command. The simulator then corrects that command at
-each simulation step using the measured state error.
+With `use_gains = true`, the rollout computes the gradient of each trajectory
+cost with respect to the initial state. Feedback-MPPI uses these gradients
+to compute the gain for the first command. Between updates, the simulator
+corrects the command using the difference between measured and nominal states.
 
 ## Development environment
 
-[Pixi](../pixi.toml) installs [sbmpc](https://github.com/tombelv/sbmpc)
-from `main` and [this MuJoCo Warp fork](https://github.com/tombelv/mujoco_warp/tree/differentiability)
-from `differentiability`, with MuJoCo Core and Studio 4.2.0.
+The [Pixi manifest](../pixi.toml) specifies the dependencies.
+[`pixi.lock`](../pixi.lock) records the exact package versions and Git
+commits. Run these commands from the repository root.
 
-Run `pixi install --locked` from the `playground` directory to install the
-exact commits recorded in [pixi.lock](../pixi.lock). Run `pixi run check`
-for lint, formatting, type checks and simulation tests. To test one robot,
-use a command such as `pixi run test tests/test_franka.py`.
+| Task | Command |
+| --- | --- |
+| Install the locked environment | `pixi install --locked` |
+| Check formatting, lint, types and simulations | `pixi run check` |
+| Run all tests | `pixi run test` |
+| Run the Franka tests | `pixi run test tests/test_franka.py` |
 
 ## Credits and licenses
 
-See [the original code license](../mppi/LICENSE.txt) and the model
+See [the code license](../mppi/LICENSE.txt) and the model
 licenses for [Crazyflie](https://github.com/google-deepmind/mujoco_menagerie/blob/main/bitcraze_crazyflie_2/LICENSE),
 [Panda](https://github.com/google-deepmind/mujoco_menagerie/blob/main/franka_emika_panda/LICENSE)
 and [Cheetah](../models/dm_control/LICENSE).

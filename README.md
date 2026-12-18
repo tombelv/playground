@@ -1,41 +1,51 @@
-# Control playground
+# MuJoCo control playground
 
-Run MPPI, Feedback-MPPI and CEM experiments in MuJoCo. Start with a
-unicycle, fly a Crazyflie, move a Franka arm or control HalfCheetah.
+Run robot simulations with [sbmpc](https://github.com/tombelv/sbmpc)
+using MPPI, Feedback-MPPI or the cross-entropy method (CEM). The
+[seven presets](docs/tasks.md) cover planar motion, arm reaching,
+quadrotor flight and locomotion.
 
-## First run
+## Quick start
 
-With [Pixi](https://pixi.sh/) and Git installed, run the unicycle
-from the `playground` directory.
+Install [Pixi](https://pixi.sh/) and Git, then run these commands from
+the `playground` directory.
 
 ```bash
 pixi install --locked
 pixi run mppi unicycle --steps 100
 ```
 
-The terminal prints the median solve time and final state.
+The unicycle tracks a target pose for 100 control periods. The simulation
+runs without a viewer and prints the median solve time and final state.
 
-## Try another experiment
+## Run a simulation
 
-Watch the Crazyflie avoid moving obstacles in MuJoCo Studio.
+To watch a Crazyflie track a circular path among moving obstacles, open
+the web viewer.
 
 ```bash
 pixi run mppi quadrotor_obstacles --viewer web
 ```
 
-Press **Esc** or **Ctrl+C** in the terminal where you started the simulation to stop. Presets
-run until stopped unless you pass `--steps`.
+Press **Esc** or **Ctrl+C** in the terminal to stop. All presets run
+until stopped unless you specify `--steps`.
 
-Record four seconds of Franka reaching, or run the unicycle with CEM.
+To record four seconds of Franka Panda motion, save the trajectory as a
+NumPy archive.
 
 ```bash
 pixi run mppi franka --steps 200 --output franka.npz
+```
+
+To run the unicycle with CEM, select the `unicycle_cem` preset.
+
+```bash
 pixi run mppi unicycle_cem --steps 100
 ```
 
 ## Documentation
 
-- [Configuration](docs/configuration.md) explains the TOML tables, controller parameters and simulation timing.
-- [Robot tasks](docs/tasks.md) lists all presets, model files, targets and cost weights.
-- [Running and recording](docs/running.md) covers CLI flags, viewers, CUDA, live plots and saved arrays.
-- [Development](docs/development.md) covers custom tasks, prediction models, tests and licenses.
+- [Robot tasks](docs/tasks.md) — presets, robot models, commands and cost weights
+- [Configuration](docs/configuration.md) — TOML settings, control rates and sampling
+- [Running and recording](docs/running.md) — command-line options, viewers, CUDA and saved trajectories
+- [Development](docs/development.md) — Python examples, custom tasks, tests and licenses
