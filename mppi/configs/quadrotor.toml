@@ -26,9 +26,9 @@ viewer = "none"
 [controller]
 solver = "mppi"
 horizon = 25
-num_samples = 512
+num_samples = 1024
 num_control_points = 5
-antithetic = 0.5  # Pair about half the perturbations
+antithetic = 1.0  # Pair about half the perturbations
 # Collective thrust (N), roll, pitch and yaw moments (mN m)
 std_dev = [0.02, 0.02, 0.02, 0.01]
 initial_guess = [0.26407, 0.0, 0.0, 0.0]
