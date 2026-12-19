@@ -79,7 +79,8 @@ def make_plant(spec, initial, center, rotors, extent=1.5, mocap=None):
 
 def build(sim, controller, *, scene, initial, target, rotors, weights):
     spec = mj.MjSpec.from_file(str(scene_path(scene)))
-    plant = make_plant(spec, initial, np.array(target) / 2, rotors)
+    center = (np.asarray(initial) + np.asarray(target)) / 2
+    plant = make_plant(spec, initial, center, rotors)
     goal = np.r_[target, 1.0, np.zeros(9), plant.hover]
     return (
         plant,

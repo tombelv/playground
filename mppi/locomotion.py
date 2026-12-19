@@ -5,11 +5,10 @@ import copy
 import jax.numpy as jnp
 import mujoco as mj
 import numpy as np
-from sbmpc import QuadraticCost, QuadraticObjective
+from sbmpc import QuadraticCost, QuadraticObjective, WarpRollout
 
-from simulation.plant import MujocoPlant, scene_path
-
-from .warp_rollout import WarpRollout, prediction_steps
+from simulation.plant import MujocoPlant, is_half_cheetah, scene_path
+from simulation.runner import prediction_steps
 
 
 class Tracking(QuadraticObjective):
@@ -59,6 +58,11 @@ def build(
     cheetah_reset_seed=None,
 ):
     model = mj.MjModel.from_xml_path(str(scene_path(scene)))
+    if is_half_cheetah(model) and model.vis.global_.cameraid < 0:
+        # Studio can use the model's side camera, which tracks the centre of mass.
+        model.vis.global_.cameraid = mj.mj_name2id(
+            model, mj.mjtObj.mjOBJ_CAMERA, "side"
+        )
     if sim.dt != model.opt.timestep:
         raise ValueError(
             f"{scene} uses dt={model.opt.timestep}. Set simulation.dt to match the XML and change task.prediction.substeps for MPPI."

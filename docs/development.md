@@ -30,8 +30,8 @@ If they differ from the MuJoCo coordinates, define the conversions in
 `_actuator_controls`. Set `plant.bounds` in controller units.
 
 For a JAX model, `step` advances the state by `sim.control_dt`.
-[`WarpRollout`](../mppi/warp_rollout.py) assumes autonomous dynamics with
-state `[qpos, qvel]` and no actuator state. The [Warp graphs](../mppi/_warp.py)
+`sbmpc.WarpRollout` assumes autonomous dynamics with
+state `[qpos, qvel]` and no actuator state. The Warp graphs
 capture the buffer addresses, so each controller needs a separate rollout
 with a fixed number of samples.
 

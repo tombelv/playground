@@ -61,6 +61,7 @@ def build(
         raise ValueError("Expected one std_dev entry per input")
     if plant.model.opt.timestep != sim.dt:
         raise ValueError("simulation.dt must match the MuJoCo timestep")
+    plant.input_std = np.asarray(cfg.std_dev)
     controller = MPCController(cfg, rollout, plant.bounds)
 
     def policy(state: np.ndarray, i: int) -> Command:

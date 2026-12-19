@@ -30,7 +30,7 @@ pixi run -e cuda python -c "import jax, warp as wp; print(wp.device_from_jax(jax
 pixi run -e cuda mppi franka --steps 200
 ```
 
-The playground [selects the Warp device](../mppi/_warp.py) from the first
+`sbmpc.WarpRollout` selects the Warp device from the first
 JAX device. On a single GPU, the two checks should print the GPU model
 and `cuda:0`.
 
@@ -48,7 +48,7 @@ JAX_PLATFORMS=cuda pixi run -e cuda python -c "import jax; print(jax.devices())"
 
 If JAX finds the GPU but Warp fails, check the driver version. The
 Warp wheel requires a newer driver than the JAX CUDA 12 plugin.
-`pixi run -e cuda test tests/test_warp_rollout.py` tests both together.
+`pixi run -e cuda test tests/test_franka.py` tests both together.
 
 ## Viewers
 

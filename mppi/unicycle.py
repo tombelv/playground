@@ -43,6 +43,7 @@ def build(sim, controller, *, initial, target, limits, weights, scene="unicycle.
     goal.quat[:] = [np.cos(target[2] / 2), 0.0, 0.0, np.sin(target[2] / 2)]
     plant = UnicyclePlant(model, limits)
     plant.data.qpos[:] = initial
+    model.stat.center[:2] = (plant.data.qpos[:2] + goal.pos[:2]) / 2
     mj.mj_forward(model, plant.data)
     return (
         plant,

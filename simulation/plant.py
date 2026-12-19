@@ -7,6 +7,10 @@ import numpy as np
 MODELS = Path(__file__).resolve().parents[1] / "models"
 
 
+def is_half_cheetah(model):
+    return model.nq == 9 and model.nu == 6 and model.joint(0).name == "rootx"
+
+
 def scene_path(scene: str) -> Path:
     """Resolve local XML or a pinned Menagerie robot and optional entry point."""
     if scene.startswith("menagerie:"):
@@ -16,6 +20,9 @@ def scene_path(scene: str) -> Path:
 
 
 class MujocoPlant:
+    # Optional controller sampling scale for plotting unbounded inputs.
+    input_std: np.ndarray | None = None
+
     def __init__(self, model, key="home", mocap=None):
         self.mocap = mocap
         self.model = model

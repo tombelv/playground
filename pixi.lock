@@ -45,7 +45,7 @@ environments:
       - pypi: direct+https://files.pythonhosted.org/packages/1c/33/3e57fafa3930990cddf0fc50f2b03f429a852c05bed17c0dc381c6c31ed2/mujoco_core-4.2.0-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl#sha256=41323e84f384ada5f2fa753d0ce507611676671d12456a17b1a53e043f90c2f4
       - pypi: direct+https://files.pythonhosted.org/packages/2b/2e/e456e7f32e6e295e6f5fd465ed122fb3dd93a0c9152ddc540d1dfcdc1f00/mujoco_studio_wasm-4.2.0-py3-none-any.whl#sha256=3a78bad4e8e8f80368f5293fd5e0a4760de12f9023e4f8c4976d6981e351cfe7
       - pypi: git+https://github.com/tombelv/mujoco_warp.git?branch=differentiability#cc76d909276e7b53cf197f5be515c56c5c1c05de
-      - pypi: git+https://github.com/tombelv/sbmpc.git?branch=main#b71bee0ac77b43e105f039dae310d2a4cb9d4435
+      - pypi: git+https://github.com/tombelv/sbmpc.git?branch=main#7ae78f43729da2134e7cee6dab3e71638af3dcea
       - pypi: https://files.pythonhosted.org/packages/01/6c/834a108d51491480553a08a61d15578c39d1bb20f1c104768d7394da98a4/glfw-2.11.1-py2.py3-none-manylinux_2_28_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/0e/72/78e7d04f512c60e2d5de1bafd2d44634971dbb75dbc2176fd5ae03e1c334/nvidia_nvshmem_cu12-3.9.1-py3-none-manylinux_2_27_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/0f/67/95b34e8557551d01e35005dc3059f13d1380bb46867cd580beed8bf95171/etils-1.15.0-py3-none-any.whl
@@ -118,7 +118,7 @@ environments:
       - pypi: direct+https://files.pythonhosted.org/packages/1c/33/3e57fafa3930990cddf0fc50f2b03f429a852c05bed17c0dc381c6c31ed2/mujoco_core-4.2.0-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl#sha256=41323e84f384ada5f2fa753d0ce507611676671d12456a17b1a53e043f90c2f4
       - pypi: direct+https://files.pythonhosted.org/packages/2b/2e/e456e7f32e6e295e6f5fd465ed122fb3dd93a0c9152ddc540d1dfcdc1f00/mujoco_studio_wasm-4.2.0-py3-none-any.whl#sha256=3a78bad4e8e8f80368f5293fd5e0a4760de12f9023e4f8c4976d6981e351cfe7
       - pypi: git+https://github.com/tombelv/mujoco_warp.git?branch=differentiability#cc76d909276e7b53cf197f5be515c56c5c1c05de
-      - pypi: git+https://github.com/tombelv/sbmpc.git?branch=main#b71bee0ac77b43e105f039dae310d2a4cb9d4435
+      - pypi: git+https://github.com/tombelv/sbmpc.git?branch=main#7ae78f43729da2134e7cee6dab3e71638af3dcea
       - pypi: https://files.pythonhosted.org/packages/01/6c/834a108d51491480553a08a61d15578c39d1bb20f1c104768d7394da98a4/glfw-2.11.1-py2.py3-none-manylinux_2_28_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/0f/67/95b34e8557551d01e35005dc3059f13d1380bb46867cd580beed8bf95171/etils-1.15.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/23/cd/066e86230ae37ed0be70aae89aabf03ca8d9f39c8aea0dec8029455b5540/opt_einsum-3.4.0-py3-none-any.whl
@@ -165,7 +165,7 @@ environments:
       - pypi: direct+https://files.pythonhosted.org/packages/35/a9/082d4a9118e0446133f2cdfa04cf729d9202d630977b82e5ad7cb10229f1/mujoco_studio-4.2.0-cp314-cp314-macosx_11_0_arm64.whl#sha256=b245c69b9b4a6cafb8c5c6d19cd6f53c816c42ac89c42ca9e9152cc5a45bf1fc
       - pypi: direct+https://files.pythonhosted.org/packages/84/00/fb1e523ebe722ef9422e2e2cdc20c1256648b4e68dda9ca8a2c3a8710e85/mujoco_core-4.2.0-cp314-cp314-macosx_11_0_arm64.whl#sha256=19ee5701dcbb38893329c229070e6067a3fd13e278898f22b81a1cf6d57f0a25
       - pypi: git+https://github.com/tombelv/mujoco_warp.git?branch=differentiability#cc76d909276e7b53cf197f5be515c56c5c1c05de
-      - pypi: git+https://github.com/tombelv/sbmpc.git?branch=main#b71bee0ac77b43e105f039dae310d2a4cb9d4435
+      - pypi: git+https://github.com/tombelv/sbmpc.git?branch=main#7ae78f43729da2134e7cee6dab3e71638af3dcea
       - pypi: https://files.pythonhosted.org/packages/0f/67/95b34e8557551d01e35005dc3059f13d1380bb46867cd580beed8bf95171/etils-1.15.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/18/46/5d1c70b54257a56b3137d6fcc90c6db306f6177c02951eac7ebb42e7e1c7/numpy-2.5.5-cp314-cp314-macosx_11_0_arm64.whl
       - pypi: https://files.pythonhosted.org/packages/1a/55/d3e159fd49b6377d9cfb72f8d4a1c2061769cda4017d5288d9894d8ddacb/glfw-2.11.1-py2.py3-none-macosx_11_0_arm64.whl
@@ -811,9 +811,9 @@ packages:
   - jax[cuda12] ; extra == 'cuda'
   - warp-optix>=0.3.0 ; python_full_version == '3.12.*' and extra == 'optix'
   requires_python: '>=3.11'
-- pypi: git+https://github.com/tombelv/sbmpc.git?branch=main#b71bee0ac77b43e105f039dae310d2a4cb9d4435
+- pypi: git+https://github.com/tombelv/sbmpc.git?branch=main#7ae78f43729da2134e7cee6dab3e71638af3dcea
   name: sbmpc
-  version: 0.2.0.post1.dev6+gb71bee0ac
+  version: 0.2.0.post1.dev7+g7ae78f437
   requires_dist:
   - jax>=0.8.0
   - numpy

@@ -4,11 +4,10 @@ import jax
 import jax.numpy as jnp
 import mujoco as mj
 import numpy as np
-from sbmpc import QuadraticCost, QuadraticObjective
+from sbmpc import QuadraticCost, QuadraticObjective, WarpRollout
 
 from simulation.plant import PandaPlant, scene_path
-
-from .warp_rollout import WarpRollout, prediction_steps
+from simulation.runner import prediction_steps
 
 
 class Objective(QuadraticObjective):
@@ -100,6 +99,8 @@ def build(
     spec = mj.MjSpec.from_file(str(scene_path(scene)))
     # Warp uses the joint targets directly. Only PandaPlant filters them.
     plant = PandaPlant(spec, command_tau)
+    home = plant.data.body("attachment").xpos
+    plant.model.stat.center[:] = (home + target) / 2
     dynamics, substeps = _prediction_model(spec, sim, **(prediction or {}))
     rollout = WarpRollout(
         dynamics,

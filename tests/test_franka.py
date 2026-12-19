@@ -6,10 +6,10 @@ import mujoco as mj
 import mujoco_menagerie as mm
 import numpy as np
 import pytest
+from sbmpc import WarpRollout
 
 from mppi import franka
 from mppi.experiment import build, load
-from mppi.warp_rollout import WarpRollout
 from simulation.runner import run
 
 

@@ -52,6 +52,15 @@ class SimulationConfig:
         return self.dt * self.substeps
 
 
+def prediction_steps(sim: SimulationConfig, substeps: int | None) -> int:
+    """Use the plant rate unless the task sets a different prediction rate."""
+    if substeps is None:
+        return sim.substeps
+    if type(substeps) is not int or substeps < 1:
+        raise ValueError("Prediction substeps must be a positive integer")
+    return substeps
+
+
 class Command(NamedTuple):
     action: np.ndarray
     gains: np.ndarray | None = None
